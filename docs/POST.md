@@ -19,8 +19,8 @@ uv run post draft save -m "First pass"    # commit and push to drafts
 uv run post draft switch <slug>           # resume a draft, merging main into it
 uv run post lint --fix                    # wrap draft paragraphs to 88 characters
 uv run post publish draft <slug> --push   # squash onto main, push, clean up
-uv run poe render_production              # build the site without drafts
-uv run poe publish                        # deploy
+uv run poe rsync_upload --DRY_RUN 1       # render without drafts, show the deploy
+uv run poe rsync_upload                   # deploy
 ```
 
 ## Dry Runs
@@ -276,11 +276,31 @@ eval "$(_POST_COMPLETE=bash_source .venv/bin/post)"
 
 ## Deploying
 
-`uv run poe render_production` renders the site with the `production`
-profile, where `draft-mode: gone` leaves drafts out, and
-`uv run poe publish` rsyncs `_site/` to the server with `--delete`.
-`render_preview` renders drafts into the same `_site/`, so always run
-`render_production` before `publish`.
+```bash
+uv run poe rsync_upload --DRY_RUN 1   # look first
+uv run poe rsync_upload               # then deploy
+```
+
+`rsync_upload` removes `_site/`, renders the site with the `production`
+profile, where `draft-mode: gone` leaves drafts out, and rsyncs `_site/`
+to `/var/www/memexponent.net/` on `pirateninja-websites.exe.xyz` as
+`exedev`. `render_preview` renders drafts into the same `_site/`, which
+is why it starts clean; it also refuses to upload if the drafts page is
+there.
+
+The web root's directories belong to `caddy:caddy` with mode `775`, and
+the deploy account is in the `caddy` group, so rsync needs no sudo. It
+sends directories as `775` and files as `644`, the modes already there,
+and skips directory times, which only their owner may change.
+
+Options:
+
+- `--DRY_RUN 1` shows what would change without writing to the host
+- `--DELETE 1` also removes files on the host the site no longer has
+- `--SSH_KEY path` uses a specific private key
+
+`uv run poe clean` removes `_site/` on its own; Quarto's `.quarto/` is
+left alone, since a running preview keeps its files there.
 
 ## Configuration
 

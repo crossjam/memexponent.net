@@ -5,8 +5,47 @@ cmd = "quarto preview --port 8888 --host 0.0.0.0"
 [tool.poe.tasks.render_production]
 cmd = "quarto render --profile production"
 
-[tool.poe.tasks.publish]
-cmd = "rsync --delete -hi -avz _site/ caddy-bmdphd:memexponent-site/"
+[tool.poe.tasks.clean]
+help = "Remove the rendered site"
+# .quarto/ is left alone: a running quarto preview keeps its temp files there
+cmd = "rm -rf _site"
+
+[tool.poe.tasks.rsync_upload]
+help = "Render the site without drafts and upload it to the web host"
+# render_preview writes drafts into the same _site/, so always start clean
+sequence = [
+  "clean",
+  "render_production",
+  # The host's directories belong to caddy and are group-writable for the
+  # deploy account, which cannot change their times or modes. Skip
+  # directory times, and send the modes the host already uses.
+  { shell = """
+set -e
+if [ -e _site/drafts.html ]; then
+  echo "_site/ holds the drafts page; refusing to upload a preview build" >&2
+  exit 1
+fi
+OPTS="-avz --no-owner --no-group --omit-dir-times --chmod=D775,F644"
+[ "$DRY_RUN" = "1" ] && OPTS="$OPTS --dry-run"
+[ "$DELETE" = "1" ] && OPTS="$OPTS --delete"
+SSH="ssh -p $SSH_PORT"
+[ -n "$SSH_KEY" ] && SSH="$SSH -i $SSH_KEY"
+rsync $OPTS -e "$SSH" _site/ "$SSH_USER@$SSH_HOST:$SSH_TARGET_DIR"
+""" },
+]
+env = { SSH_HOST = "pirateninja-websites.exe.xyz", SSH_PORT = "22", SSH_USER = "exedev", SSH_TARGET_DIR = "/var/www/memexponent.net/" }
+  [[tool.poe.tasks.rsync_upload.args]]
+  name = "DRY_RUN"
+  default = "0"
+  help = "Set to 1 to show what rsync would change without writing to the host"
+  [[tool.poe.tasks.rsync_upload.args]]
+  name = "DELETE"
+  default = "0"
+  help = "Set to 1 to remove files on the host that the site no longer has"
+  [[tool.poe.tasks.rsync_upload.args]]
+  name = "SSH_KEY"
+  default = ""
+  help = "Path to an SSH private key to use for rsync"
 
 [tool.poe.tasks.audit]
 help = "Check locked dependencies for known vulnerabilities"
