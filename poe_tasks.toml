@@ -6,13 +6,15 @@ cmd = "quarto preview --port 8888 --host 0.0.0.0"
 cmd = "quarto render --profile production"
 
 [tool.poe.tasks.clean]
-help = "Remove the rendered site"
-# .quarto/ is left alone: a running quarto preview keeps its temp files there
-cmd = "rm -rf _site"
+help = "Remove the rendered production site"
+# .quarto/ and the preview's _site/ are left alone: a running quarto preview
+# keeps its files there
+cmd = "rm -rf _site_production"
 
 [tool.poe.tasks.rsync_upload]
 help = "Render the site without drafts and upload it to the web host"
-# render_preview writes drafts into the same _site/, so always start clean
+# The production profile renders into _site_production/, apart from the
+# preview's _site/; start clean so nothing stale is uploaded
 sequence = [
   "clean",
   "render_production",
@@ -21,8 +23,8 @@ sequence = [
   # directory times, and send the modes the host already uses.
   { shell = """
 set -e
-if [ -e _site/drafts.html ]; then
-  echo "_site/ holds the drafts page; refusing to upload a preview build" >&2
+if [ -e _site_production/drafts.html ]; then
+  echo "_site_production/ holds the drafts page; refusing to upload a preview build" >&2
   exit 1
 fi
 OPTS="-avz --no-owner --no-group --omit-dir-times --chmod=D775,F644"
@@ -30,7 +32,7 @@ OPTS="-avz --no-owner --no-group --omit-dir-times --chmod=D775,F644"
 [ "$DELETE" = "1" ] && OPTS="$OPTS --delete"
 SSH="ssh -p $SSH_PORT"
 [ -n "$SSH_KEY" ] && SSH="$SSH -i $SSH_KEY"
-rsync $OPTS -e "$SSH" _site/ "$SSH_USER@$SSH_HOST:$SSH_TARGET_DIR"
+rsync $OPTS -e "$SSH" _site_production/ "$SSH_USER@$SSH_HOST:$SSH_TARGET_DIR"
 """ },
 ]
 env = { SSH_HOST = "pirateninja-websites.exe.xyz", SSH_PORT = "22", SSH_USER = "exedev", SSH_TARGET_DIR = "/var/www/memexponent.net/" }

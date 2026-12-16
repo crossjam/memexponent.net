@@ -281,11 +281,12 @@ uv run poe rsync_upload --DRY_RUN 1   # look first
 uv run poe rsync_upload               # then deploy
 ```
 
-`rsync_upload` removes `_site/`, renders the site with the `production`
-profile, where `draft-mode: gone` leaves drafts out, and rsyncs `_site/`
-to `/var/www/memexponent.net/` on `pirateninja-websites.exe.xyz` as
-`exedev`. `render_preview` renders drafts into the same `_site/`, which
-is why it starts clean; it also refuses to upload if the drafts page is
+`rsync_upload` removes `_site_production/`, renders the site there with
+the `production` profile, where `draft-mode: gone` leaves drafts out, and
+rsyncs it to `/var/www/memexponent.net/` on `pirateninja-websites.exe.xyz`
+as `exedev`. `render_preview` writes drafts into `_site/`, a different
+directory, so a preview running during a deploy never reaches the
+upload. As a last check, it refuses to upload if the drafts page is
 there.
 
 The web root's directories belong to `caddy:caddy` with mode `775`, and
@@ -299,8 +300,8 @@ Options:
 - `--DELETE 1` also removes files on the host the site no longer has
 - `--SSH_KEY path` uses a specific private key
 
-`uv run poe clean` removes `_site/` on its own; Quarto's `.quarto/` is
-left alone, since a running preview keeps its files there.
+`uv run poe clean` removes `_site_production/` on its own; the
+preview's `_site/` and Quarto's `.quarto/` are left alone.
 
 ## Configuration
 
