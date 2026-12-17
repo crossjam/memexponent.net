@@ -18,4 +18,5 @@ Writing a post:
 - Write, preview with `uv run poe render_preview`, save with `uv run post draft save`
 - `uv run post draft switch <slug>` resumes a draft, bringing in `main`'s changes
 - `uv run post publish draft <slug> --push` publishes it
-- `uv run poe render_production`, then `uv run poe publish`, deploys the site
+- `uv run poe rsync_upload` renders the site without drafts and deploys it
+  (`--DRY_RUN 1` to look first; see `docs/POST.md`)

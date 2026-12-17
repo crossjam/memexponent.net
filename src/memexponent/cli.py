@@ -687,7 +687,7 @@ def finish(plan: Plan, r: Repo, branch: str, *, preview: Squash | None = None) -
         delete_remote_draft(plan, r, branch)
     plan(f"Delete local branch {branch}", lambda: porcelain.branch_delete(r, branch))
     if not plan.dry_run:
-        click.echo("\nNext: deploy with uv run poe render_production, then uv run poe publish")
+        click.echo("\nNext: deploy with uv run poe rsync_upload")
 
 
 @publish.command("draft")
