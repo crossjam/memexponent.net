@@ -31,7 +31,17 @@ OPTS="-avz --no-owner --no-group --omit-dir-times --chmod=D775,F644"
 [ "$DRY_RUN" = "1" ] && OPTS="$OPTS --dry-run"
 [ "$DELETE" = "1" ] && OPTS="$OPTS --delete"
 SSH="ssh -p $SSH_PORT"
-[ -n "$SSH_KEY" ] && SSH="$SSH -i $SSH_KEY"
+if [ -n "$SSH_KEY" ]; then
+  # Rsync doubles embedded quote characters inside a quoted remote-shell argument.
+  SSH="$SSH -i '"
+  KEY=$SSH_KEY
+  while :; do
+    case "$KEY" in
+      *"'"*) SSH="$SSH${KEY%%"'"*}''"; KEY=${KEY#*"'"} ;;
+      *) SSH="$SSH$KEY'"; break ;;
+    esac
+  done
+fi
 rsync $OPTS -e "$SSH" _site_production/ "$SSH_USER@$SSH_HOST:$SSH_TARGET_DIR"
 """ },
 ]
