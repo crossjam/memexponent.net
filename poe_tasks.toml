@@ -108,3 +108,27 @@ sequence = [
   "bandit",
   "test",
 ]
+
+[tool.poe.tasks.version]
+help = "Show the project version"
+cmd = "uv version --short"
+
+[tool.poe.tasks.bump]
+help = "Bump the project version in pyproject.toml and uv.lock"
+# uv rewrites both files and reinstalls the project; committing is left to you
+shell = """
+set -e
+OPTS="--bump $PART"
+[ "$DRY_RUN" = "1" ] && OPTS="$OPTS --dry-run"
+uv version $OPTS
+"""
+  [[tool.poe.tasks.bump.args]]
+  name = "PART"
+  positional = true
+  required = true
+  choices = ["major", "minor", "patch"]
+  help = "Which part of the version to bump"
+  [[tool.poe.tasks.bump.args]]
+  name = "DRY_RUN"
+  default = "0"
+  help = "Set to 1 to show the new version without writing it"
