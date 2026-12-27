@@ -45,7 +45,6 @@ fi
 rsync $OPTS -e "$SSH" _site_production/ "$SSH_USER@$SSH_HOST:$SSH_TARGET_DIR"
 """ },
 ]
-env = { SSH_HOST = "pirateninja-websites.exe.xyz", SSH_PORT = "22", SSH_USER = "exedev", SSH_TARGET_DIR = "/var/www/memexponent.net/" }
   [[tool.poe.tasks.rsync_upload.args]]
   name = "DRY_RUN"
   default = "0"
@@ -58,6 +57,22 @@ env = { SSH_HOST = "pirateninja-websites.exe.xyz", SSH_PORT = "22", SSH_USER = "
   name = "SSH_KEY"
   default = ""
   help = "Path to an SSH private key to use for rsync"
+  [[tool.poe.tasks.rsync_upload.args]]
+  name = "SSH_HOST"
+  default = "pirateninja-websites.exe.xyz"
+  help = "Web host to upload to"
+  [[tool.poe.tasks.rsync_upload.args]]
+  name = "SSH_PORT"
+  default = "22"
+  help = "SSH port on the web host"
+  [[tool.poe.tasks.rsync_upload.args]]
+  name = "SSH_USER"
+  default = "exedev"
+  help = "Account to deploy as on the web host"
+  [[tool.poe.tasks.rsync_upload.args]]
+  name = "SSH_TARGET_DIR"
+  default = "/var/www/memexponent.net/"
+  help = "Directory on the web host that serves the site"
 
 [tool.poe.tasks.audit]
 help = "Check locked dependencies for known vulnerabilities"

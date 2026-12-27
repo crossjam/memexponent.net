@@ -22,12 +22,15 @@ class TestRsyncUpload(unittest.TestCase):
             ssh.write_text('#!/bin/sh\nprintf "%s\\0" "$@" > "$SSH_ARGS"\nexit 1\n')
             ssh.chmod(0o755)
             args_file = root / "ssh-args"
-            env = os.environ | task["env"] | {
-                "PATH": f"{root}{os.pathsep}{os.environ['PATH']}",
-                "SSH_ARGS": str(args_file),
-                "DRY_RUN": "0",
-                "DELETE": "0",
-            }
+            defaults = {arg["name"]: arg["default"] for arg in task["args"]}
+            env = (
+                os.environ
+                | defaults
+                | {
+                    "PATH": f"{root}{os.pathsep}{os.environ['PATH']}",
+                    "SSH_ARGS": str(args_file),
+                }
+            )
 
             for key in ("", "/tmp/key", "/tmp/deploy keys/id", "/tmp/a'b\"c\\d", "/tmp/a''b\n"):
                 with self.subTest(key=key):

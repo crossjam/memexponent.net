@@ -299,6 +299,9 @@ Options:
 - `--DRY_RUN 1` shows what would change without writing to the host
 - `--DELETE 1` also removes files on the host the site no longer has
 - `--SSH_KEY path` uses a specific private key
+- `--SSH_HOST`, `--SSH_PORT`, `--SSH_USER`, and `--SSH_TARGET_DIR` change
+  where it uploads; they default to the host, port, account, and
+  directory above
 
 `uv run poe clean` removes `_site_production/` on its own; the
 preview's `_site/` and Quarto's `.quarto/` are left alone.
