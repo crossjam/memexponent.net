@@ -1,6 +1,7 @@
 project:
   type: website
-  output-dir: _site
+  # Apart from _site/, so a running quarto preview never writes into what gets deployed
+  output-dir: _site_production
   render:
     - "*.qmd"
     - "posts/**/*.qmd"
